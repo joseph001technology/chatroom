@@ -1,0 +1,49 @@
+.venv
+# Python
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+venv/
+.env
+.venv/
+
+# Django
+*.log
+*.pot
+*.pyc
+db.sqlite3
+media/
+staticfiles/
+static/
+
+# IDEs / Editors
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Environment / secrets
+.env.local
+.env.*.local
+.envrc
+*.env
+
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+
+# Unit test / coverage reports
+.coverage
+*.cover
+htmlcov/
+.tox/
+.pytest_cache/

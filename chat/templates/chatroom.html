@@ -1,0 +1,144 @@
+<html lang="en"> 
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+        integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+
+    <title>Chatroom</title>
+
+    <style>
+        body {
+            background: #f8f9fa;
+        }
+        .chat-container {
+            margin-top: 5%;
+        }
+        .chat-card {
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .chat-header {
+            background: #6c63ff;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-weight: bold;
+        }
+        #chat-box {
+            background: #fff;
+            height: 350px;
+            overflow-y: auto;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            font-size: 0.95rem;
+        }
+        .chat-message {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .chat-message img {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        #input {
+            border-radius: 0.5rem;
+        }
+        #submit {
+            border-radius: 0.5rem;
+            background: #6c63ff;
+            border: none;
+        }
+        #submit:hover {
+            background: #574bd1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container chat-container">
+        <div class="row d-flex justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card chat-card">
+                    <div class="chat-header">
+                        Chatroom
+                    </div>
+                    <div class="card-body">
+                        <!-- Changed from textarea to div -->
+                        <div id="chat-box"></div>
+                        <div class="input-group mt-3">
+                            <input class="form-control" id="input" type="text" placeholder="Type a message...">
+                            <div class="input-group-append">
+                                <button class="btn btn-primary" id="submit" type="button">Send</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{ request.user.username|json_script:"user_username" }}
+    {{ room_name|json_script:"room-name" }}
+
+    <script>
+        const user_username = JSON.parse(document.getElementById('user_username').textContent);
+        const roomName = JSON.parse(document.getElementById('room-name').textContent);
+
+        const chatSocket = new WebSocket(
+            'ws://' + window.location.host + '/ws/chat/' + roomName + '/'
+        );
+
+        document.querySelector('#submit').onclick = function () {
+            const messageInputDom = document.querySelector('#input');
+            const message = messageInputDom.value.trim();
+            if (message) {
+                chatSocket.send(JSON.stringify({
+                    'message': message,
+                    'username': user_username,
+                }));
+                messageInputDom.value = '';
+            }
+        };
+
+        chatSocket.onmessage = function (e) {
+            const data = JSON.parse(e.data);
+            const chatBox = document.querySelector('#chat-box');
+
+            const messageElement = document.createElement("div");
+            messageElement.classList.add("chat-message");
+
+            let profileImg = "";
+            if (data.profile_picture) {
+                profileImg = `<img src="${data.profile_picture}" alt="profile">`;
+            }
+
+            messageElement.innerHTML = `
+                ${profileImg}
+                <strong>${data.username}:</strong> ${data.message}
+            `;
+
+            chatBox.appendChild(messageElement);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        };
+    </script>
+
+    <!-- Optional JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+        integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
+        integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous">
+    </script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"
+        integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous">
+    </script>
+</body>
+</html>
